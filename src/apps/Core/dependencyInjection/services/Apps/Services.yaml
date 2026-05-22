@@ -1,0 +1,97 @@
+services:
+  Apps.Core.Controllers.RegisterLeadPostController:
+    class: src/apps/Core/controllers/http/Lead/RegisterLeadPostController
+    arguments: ["@Shared.CommandBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.RegisterUserPostController:
+    class: src/apps/Core/controllers/http/User/RegisterUserPostController
+    arguments: ["@Shared.CommandBus"]
+
+  Apps.Core.Controllers.LogoutUserPostController:
+    class: src/apps/Core/controllers/http/User/LogoutUserPostController
+
+  Apps.Core.Controllers.LoginUserPostController:
+    class: src/apps/Core/controllers/http/User/LoginUserPostController
+    arguments: ["@Shared.QueryBus"]
+
+  Apps.Core.Controllers.MeGetController:
+    class: src/apps/Core/controllers/http/User/MeGetController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetLeadsController:
+    class: src/apps/Core/controllers/http/Lead/GetLeadsController
+    arguments: ["@Shared.QueryBus"]
+
+  Apps.Core.Controllers.UpdateLeadStatusPatchController:
+    class: src/apps/Core/controllers/http/Lead/UpdateLeadStatusPatchController
+    arguments: ["@Shared.CommandBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.CreateLeadCommentPostController:
+    class: src/apps/Core/controllers/http/LeadComment/CreateLeadCommentPostController
+    arguments: ["@Shared.CommandBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetLeadCommentsGetController:
+    class: src/apps/Core/controllers/http/LeadComment/GetLeadCommentsGetController
+    arguments: ["@Shared.QueryBus"]
+
+  Apps.Core.Controllers.CreateProductPostController:
+    class: src/apps/Core/controllers/http/Product/CreateProductPostController
+    arguments: ["@Shared.CommandBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetProductsGetController:
+    class: src/apps/Core/controllers/http/Product/GetProductsGetController
+    arguments: ["@Shared.QueryBus"]
+
+  Apps.Core.Controllers.CreateBudgetPostController:
+    class: src/apps/Core/controllers/http/Budget/CreateBudgetPostController
+    arguments: ["@Shared.CommandBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.ChangeBudgetStatusPatchController:
+    class: src/apps/Core/controllers/http/Budget/ChangeBudgetStatusPatchController
+    arguments: ["@Shared.CommandBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetUsersGetController:
+    class: src/apps/Core/controllers/http/User/GetUsersGetController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetBudgetsGetController:
+    class: src/apps/Core/controllers/http/Budget/GetBudgetsGetController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetInvoicesGetController:
+    class: src/apps/Core/controllers/http/Invoice/GetInvoicesGetController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetInvoiceController:
+    class: src/apps/Core/controllers/http/Invoice/GetInvoiceController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.StripeWebhookPostController:
+    class: src/apps/Core/controllers/http/Stripe/StripeWebhookPostController
+    arguments: ["@Shared.CommandBus"]
+
+  Apps.Core.Controllers.GetInvoicePdfGetController:
+    class: src/apps/Core/controllers/http/Invoice/GetInvoicePdfGetController
+    arguments:
+      ["@Shared.QueryBus", "@Shared.TokenDecoder", "@Shared.PdfGenerator"]
+
+  Apps.Core.Controllers.GetMetricsGetController:
+    class: src/apps/Core/controllers/http/Metrics/GetMetricsGetController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetLeadController:
+    class: src/apps/Core/controllers/http/Lead/GetLeadController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetProductController:
+    class: src/apps/Core/controllers/http/Product/GetProductController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetUserController:
+    class: src/apps/Core/controllers/http/User/GetUserController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+
+  Apps.Core.Controllers.GetBudgetController:
+    class: src/apps/Core/controllers/http/Budget/GetBudgetController
+    arguments: ["@Shared.QueryBus", "@Shared.TokenDecoder"]
+

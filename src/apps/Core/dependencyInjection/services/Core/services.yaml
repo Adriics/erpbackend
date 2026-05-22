@@ -1,0 +1,307 @@
+services:
+  Lead.Repository:
+    class: src/Contexts/Core/Lead/infrastructure/persistence/TypeOrmLeadRepository
+    arguments: ["@Shared.ORM.Connection"]
+
+  BudgetItem.Repository:
+    class: src/Contexts/Core/BudgetItem/infrastructure/persistence/TypeOrmBudgetItemRepository
+    arguments: ["@Shared.ORM.Connection"]
+
+  Invoice.Repository:
+    class: src/Contexts/Core/Invoice/infrastructure/persistence/TypeOrmInvoiceRepository
+    arguments: ["@Shared.ORM.Connection"]
+
+  Stripe.CheckoutSession.Repository:
+    class: src/Contexts/Stripe/CheckoutSession/infrastructure/CheckoutSessionHttpRepository
+
+  Lead.Create.Creator:
+    class: src/Contexts/Core/Lead/application/Create/Creator
+    arguments: ["@Lead.Repository"]
+
+  Lead.Create.CreateLeadCommandHandler:
+    class: src/Contexts/Core/Lead/application/Create/CreateLeadCommandHandler
+    arguments: ["@Lead.Create.Creator"]
+    tags:
+      - { name: "commandHandler" }
+
+  User.Repository:
+    class: src/Contexts/Core/User/infrastructure/persistence/TypeOrmUserRepository
+    arguments: ["@Shared.ORM.Connection"]
+
+  User.Authenticator:
+    class: src/Contexts/Core/User/application/Login/Authenticator
+    arguments: ["@User.Repository", "@Shared.TokenGenerator"]
+
+  User.Create.Creator:
+    class: src/Contexts/Core/User/application/Create/Creator
+    arguments: ["@User.Repository"]
+
+  User.Create.CreateUserCommandHandler:
+    class: src/Contexts/Core/User/application/Create/CreateUserCommandHandler
+    arguments: ["@User.Create.Creator"]
+    tags:
+      - { name: "commandHandler" }
+
+  User.Login.LoginQueryHandler:
+    class: src/Contexts/Core/User/application/Login/LoginQueryHandler
+    arguments: ["@User.Authenticator"]
+    tags:
+      - { name: "queryHandler" }
+
+  Lead.FindByCriteria.FinderByCriteria:
+    class: src/Contexts/Core/Lead/application/FindByCriteria/FinderByCriteria
+    arguments: ["@Lead.Repository"]
+
+  Lead.FindByCriteria.FindLeadsByCriteriaQueryHandler:
+    class: src/Contexts/Core/Lead/application/FindByCriteria/FindLeadsByCriteriaQueryHandler
+    arguments: ["@Lead.FindByCriteria.FinderByCriteria"]
+    tags:
+      - { name: "queryHandler" }
+
+  Lead.UpdateStatus.UpdateLeadStatusCommandHandler:
+    class: src/Contexts/Core/Lead/application/UpdateStatus/UpdateLeadStatusCommandHandler
+    arguments: ["@Lead.UpdateStatus.StatusUpdater"]
+    tags:
+      - { name: "commandHandler" }
+
+  Lead.UpdateStatus.StatusUpdater:
+    class: src/Contexts/Core/Lead/application/UpdateStatus/StatusUpdater
+    arguments: ["@Lead.Repository"]
+
+  LeadComment.Repository:
+    class: src/Contexts/Core/LeadComment/infrastructure/persistence/TypeOrmLeadCommentRepository
+    arguments: ["@Shared.ORM.Connection"]
+
+  LeadComment.Create.CreateLeadCommentCommandHandler:
+    class: src/Contexts/Core/LeadComment/application/Create/CreateLeadCommentCommandHandler
+    arguments: ["@LeadComment.Create.Creator"]
+    tags:
+      - { name: "commandHandler" }
+
+  LeadComment.Create.Creator:
+    class: src/Contexts/Core/LeadComment/application/Create/Creator
+    arguments: ["@LeadComment.Repository"]
+
+  LeadComment.FindByCriteria.FindLeadCommentsByCriteriaQueryHandler:
+    class: src/Contexts/Core/LeadComment/application/FindByCriteria/FindLeadCommentsByCriteriaQueryHandler
+    arguments: ["@LeadComment.FindByCriteria.FinderByCriteria"]
+    tags:
+      - { name: "queryHandler" }
+
+  LeadComment.FindByCriteria.FinderByCriteria:
+    class: src/Contexts/Core/LeadComment/application/FindByCriteria/FinderByCriteria
+    arguments: ["@LeadComment.Repository"]
+
+  Stripe.Product.Repository:
+    class: src/Contexts/Stripe/Product/infrastructure/ProductHttpRepository
+
+  Product.Repository:
+    class: src/Contexts/Core/Product/infrastructure/persistence/TypeOrmProductRepository
+    arguments: ["@Shared.ORM.Connection"]
+
+  Product.Create.CreateProductCommandHandler:
+    class: src/Contexts/Core/Product/application/Create/CreateProductCommandHandler
+    arguments: ["@Product.Create.Creator"]
+    tags:
+      - { name: "commandHandler" }
+
+  Stripe.Price.Repository:
+    class: src/Contexts/Stripe/Price/infrastructure/PriceHttpRepository
+
+  Stripe.Product.Create.Creator:
+    class: src/Contexts/Stripe/Product/application/Create/Creator
+    arguments: ["@Stripe.Product.Repository", "@Stripe.Price.Repository"]
+
+  Product.Create.Creator:
+    class: src/Contexts/Core/Product/application/Create/Creator
+    arguments: ["@Product.Repository", "@Stripe.Product.Create.Creator"]
+
+  Product.FindByCriteria.FindProductsByCriteriaQueryHandler:
+    class: src/Contexts/Core/Product/application/FindByCriteria/FindProductsByCriteriaQueryHandler
+    arguments: ["@Product.FindByCriteria.FinderByCriteria"]
+    tags:
+      - { name: "queryHandler" }
+
+  Product.FindByCriteria.FinderByCriteria:
+    class: src/Contexts/Core/Product/application/FindByCriteria/FinderByCriteria
+    arguments: ["@Product.Repository"]
+
+  Product.AdjustStock.StockAdjuster:
+    class: src/Contexts/Core/Product/application/AdjustStock/StockAdjuster
+    arguments: ["@Product.Repository"]
+
+  Budget.Repository:
+    class: src/Contexts/Core/Budget/infrastructure/persistence/TypeOrmBudgetRepository
+    arguments: ["@Shared.ORM.Connection"]
+
+  Budget.Create.Creator:
+    class: src/Contexts/Core/Budget/application/Create/Creator
+    arguments: ["@Budget.Repository", "@BudgetItem.Repository"]
+
+  Budget.Create.CreateBudgetCommandHandler:
+    class: src/Contexts/Core/Budget/application/Create/CreateBudgetCommandHandler
+    arguments: ["@Budget.Create.Creator", "@Product.Repository"]
+    tags:
+      - { name: "commandHandler" }
+
+  Budget.ChangeStatus.ChangeBudgetStatusCommandHandler:
+    class: src/Contexts/Core/Budget/application/ChangeBudgetStatus/ChangeBudgetStatusCommandHandler
+    arguments: ["@Budget.ChangeStatus.ChangeStatus"]
+    tags:
+      - { name: "commandHandler" }
+
+  Budget.ChangeStatus.ChangeStatus:
+    class: src/Contexts/Core/Budget/application/ChangeBudgetStatus/ChangeStatus
+    arguments: ["@Budget.Repository", "@Shared.EventBus"]
+
+  Stripe.CheckoutSession.Creator:
+    class: src/Contexts/Stripe/CheckoutSession/application/Create/Creator
+    arguments: ["@Stripe.CheckoutSession.Repository"]
+
+  Invoice.Create.Creator:
+    class: src/Contexts/Core/Invoice/application/Create/Creator
+    arguments: ["@Invoice.Repository", "@Stripe.CheckoutSession.Creator"]
+
+  User.FindByCriteria.FindUsersByCriteriaQueryHandler:
+    class: src/Contexts/Core/User/application/FindByCriteria/FindUsersByCriteriaQueryHandler
+    arguments: ["@User.FindByCriteria.FinderByCriteria"]
+    tags:
+      - { name: "queryHandler" }
+
+  User.FindByCriteria.FinderByCriteria:
+    class: src/Contexts/Core/User/application/FindByCriteria/FinderByCriteria
+    arguments: ["@User.Repository"]
+
+  Budget.FindByCriteria.FindBudgetsByCriteriaQueryHandler:
+    class: src/Contexts/Core/Budget/application/FindByCriteria/FindBudgetsByCriteriaQueryHandler
+    arguments: ["@Budget.FindByCriteria.FinderByCriteria"]
+    tags:
+      - { name: "queryHandler" }
+
+  Budget.FindByCriteria.FinderByCriteria:
+    class: src/Contexts/Core/Budget/application/FindByCriteria/FinderByCriteria
+    arguments: ["@Budget.Repository"]
+
+  Invoice.FindByCriteria.FindInvoicesByCriteriaQueryHandler:
+    class: src/Contexts/Core/Invoice/application/FindByCriteria/FindInvoicesByCriteriaQueryHandler
+    arguments: ["@Invoice.FindByCriteria.FinderByCriteria"]
+    tags:
+      - { name: "queryHandler" }
+
+  Invoice.FindByCriteria.FinderByCriteria:
+    class: src/Contexts/Core/Invoice/application/FindByCriteria/FinderByCriteria
+    arguments: ["@Invoice.Repository"]
+
+  Invoice.UpdateStatus.StatusUpdater:
+    class: src/Contexts/Core/Invoice/application/UpdateStatus/StatusUpdater
+    arguments: ["@Invoice.Repository", "@Shared.EventBus"]
+
+  Invoice.UpdateStatus.UpdateInvoiceStatusCommandHandler:
+    class: src/Contexts/Core/Invoice/application/UpdateStatus/UpdateInvoiceStatusCommandHandler
+    arguments: ["@Invoice.UpdateStatus.StatusUpdater"]
+    tags:
+      - { name: "commandHandler" }
+
+  Invoice.PdfGenerator:
+    class: src/Contexts/Core/Invoice/infrastructure/pdf/PdfKitGenerator
+
+  Invoice.GetPdf.GetInvoicePdfQueryHandler:
+    class: src/Contexts/Core/Invoice/application/GetPdf/GetInvoicePdfQueryHandler
+    arguments:
+      [
+        "@Invoice.Repository",
+        "@Lead.Repository",
+        "@BudgetItem.Repository",
+        "@Product.Repository",
+      ]
+    tags:
+      - { name: "queryHandler" }
+
+  Metrics.Repository:
+    class: src/Contexts/Core/Metrics/infrastructure/TypeOrmMetricsRepository
+    arguments: ["@Shared.ORM.Connection"]
+
+  Metrics.GetMetrics.GetMetricsQueryHandler:
+    class: src/Contexts/Core/Metrics/application/GetMetrics/GetMetricsQueryHandler
+    arguments: ["@Metrics.Repository"]
+    tags:
+      - { name: "queryHandler" }
+
+  User.FindById.FindUserByIdQueryHandler:
+    class: src/Contexts/Core/User/application/FindById/FindUserByIdQueryHandler
+    arguments: ["@User.FindById.FinderById"]
+    tags:
+      - { name: "queryHandler" }
+
+  User.FindById.FinderById:
+    class: src/Contexts/Core/User/application/FindById/FinderById
+    arguments: ["@User.Repository"]
+
+  Lead.FindById.FindLeadByIdQueryHandler:
+    class: src/Contexts/Core/Lead/application/FindById/FindLeadByIdQueryHandler
+    arguments: ["@Lead.FindById.FinderById"]
+    tags:
+      - { name: "queryHandler" }
+
+  Lead.FindById.FinderById:
+    class: src/Contexts/Core/Lead/application/FindById/FinderById
+    arguments: ["@Lead.Repository"]
+
+  Product.FindById.FindProductByIdQueryHandler:
+    class: src/Contexts/Core/Product/application/FindById/FindProductByIdQueryHandler
+    arguments: ["@Product.FindById.FinderById"]
+    tags:
+      - { name: "queryHandler" }
+
+  Product.FindById.FinderById:
+    class: src/Contexts/Core/Product/application/FindById/FinderById
+    arguments: ["@Product.Repository"]
+
+  Budget.FindByCriteriaWithDetails.FindBudgetsWithDetailsQueryHandler:
+    class: src/Contexts/Core/Budget/application/FindByCriteriaWithDetails/FindBudgetsWithDetailsQueryHandler
+    arguments: ["@Budget.Repository", "@User.Repository", "@Lead.Repository"]
+    tags:
+      - { name: "queryHandler" }
+
+  Invoice.FindByCriteriaWithDetails.FindInvoicesWithDetailsQueryHandler:
+    class: src/Contexts/Core/Invoice/application/FindByCriteriaWithDetails/FindInvoicesWithDetailsQueryHandler
+    arguments: ["@Invoice.Repository", "@User.Repository", "@Lead.Repository"]
+    tags:
+      - { name: "queryHandler" }
+
+
+  Invoice.FindByIdWithDetails.FindInvoiceByIdWithDetailsQueryHandler:
+    class: src/Contexts/Core/Invoice/application/FindByIdWithDetails/FindInvoiceByIdWithDetailsQueryHandler
+    arguments: ["@Invoice.Repository", "@Lead.Repository", "@User.Repository"]
+    tags:
+      - { name: "queryHandler" }
+
+  Invoice.FindById.FindInvoiceByIdQueryHandler:
+    class: src/Contexts/Core/Invoice/application/FindById/FindInvoiceByIdQueryHandler
+    arguments: ["@Invoice.FindById.FinderById"]
+    tags:
+      - { name: "queryHandler" }
+
+  Invoice.FindById.FinderById:
+    class: src/Contexts/Core/Invoice/application/FindById/FinderById
+    arguments: ["@Invoice.Repository"]
+
+  Budget.FindById.FindBudgetByIdWithDetailsQueryHandler:
+    class: src/Contexts/Core/Budget/application/FindById/FindBudgetByIdWithDetailsQueryHandler
+    arguments:
+      [
+        "@Budget.FindById.BudgetDetailsFinder"
+      ]
+    tags:
+      - { name: "queryHandler" }
+
+  Budget.FindById.BudgetDetailsFinder:
+    class: src/Contexts/Core/Budget/application/FindById/BudgetDetailsFinder
+    arguments:
+      [
+        "@Budget.FindById.BudgetDetailsReadRepository",
+      ]
+
+  Budget.FindById.BudgetDetailsReadRepository:
+    class: src/Contexts/Core/Budget/infrastructure/persistence/TypeOrmBudgetDetailsReadRepository
+    arguments: ["@Shared.ORM.Connection"]
